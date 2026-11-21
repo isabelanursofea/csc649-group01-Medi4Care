@@ -1,0 +1,92 @@
+"""Main backend entry point: get_response(message, history) -> str."""
+import logging
+import time
+
+from google import genai
+from google.genai import types
+
+from src import prompts
+from src.config import GEMINI_API_KEY, MODEL_NAME, TEMPERATURE
+from src.retrieval import Retriever
+
+logger = logging.getLogger(__name__)
+MAX_RETRIES = 2
+
+_retriever = Retriever()
+_client = genai.Client(
+    api_key=GEMINI_API_KEY,
+    http_options=types.HttpOptions(timeout=15000),  # ms: never hang the chat
+) if GEMINI_API_KEY else None
+
+
+def _general_answer(text):
+    """Question not covered by the dataset: let Gemini answer from its own knowledge."""
+    if _client is None:
+        return prompts.AI_DOWN_NOTICE + "\n\n" + prompts.NO_MATERIALS_MESSAGE, "gemini-down"
+    for attempt in range(MAX_RETRIES):
+        try:
+            reply = _client.models.generate_content(
+                model=MODEL_NAME,
+                contents=text,
+                config=types.GenerateContentConfig(
+                    system_instruction=prompts.GENERAL_SYSTEM_PROMPT,
+                    temperature=TEMPERATURE,
+                ),
+            )
+            return reply.text, "gemini-general"
+        except Exception as e:
+            logger.warning("Gemini general call failed (attempt %d/%d): %s",
+                           attempt + 1, MAX_RETRIES, str(e)[:200])
+            time.sleep(2 ** attempt)
+    return prompts.AI_DOWN_NOTICE + "\n\n" + prompts.NO_MATERIALS_MESSAGE, "gemini-down"
+
+
+def answer_with_source(message):
+    """Return (reply, source). source: gemini | gemini-general | gemini-down | dataset-fallback | emergency | no-materials | empty."""
+    text = (message or "").strip()
+    if not text:
+        return "Please type a health question.", "empty"
+
+    lowered = text.lower()
+    if any(k in lowered for k in prompts.EMERGENCY_KEYWORDS):
+        return prompts.EMERGENCY_MESSAGE, "emergency"
+
+    results = _retriever.search(text)
+    if not _retriever.is_relevant(results):
+        return _general_answer(text)
+
+    if _client is None:  # no API key: fall back to the best dataset answer
+        return results[0]["answer"] + "\n\n" + prompts.DISCLAIMER, "dataset-fallback"
+
+    for attempt in range(MAX_RETRIES):
+        try:
+            reply = _client.models.generate_content(
+                model=MODEL_NAME,
+                contents=prompts.build_user_prompt(text, results),
+                config=types.GenerateContentConfig(
+                    system_instruction=prompts.SYSTEM_PROMPT,
+                    temperature=TEMPERATURE,
+                ),
+            )
+            return reply.text, "gemini"
+        except Exception as e:
+            logger.warning("Gemini call failed (attempt %d/%d): %s",
+                           attempt + 1, MAX_RETRIES, str(e)[:200])
+            time.sleep(2 ** attempt)  # 1s, 2s, 4s
+
+    return results[0]["answer"] + "\n\n" + prompts.DISCLAIMER, "dataset-fallback"
+
+
+def get_response(message, history=None):
+    """Used by the frontend: returns only the reply text."""
+    return answer_with_source(message)[0]
+
+
+if __name__ == "__main__":  # quick manual test: python -m src.chatbot
+    logging.basicConfig(level=logging.WARNING)
+    while True:
+        q = input("You: ")
+        if q.lower() in {"quit", "exit"}:
+            break
+        reply, source = answer_with_source(q)
+        print(f"Bot [{source}]:", reply, "\n")
