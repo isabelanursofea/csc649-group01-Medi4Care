@@ -37,8 +37,8 @@ with gr.Blocks(css=custom_css) as demo:
         gr.Markdown(
             """
             <div style="text-align: center; color: #64748b; font-size: 0.85rem; margin-top: 20px; padding: 15px; border-top: 1px solid #fecdd3;">
-                ⚠️ <b>DISCLAIMER:</b> General health information only, not professional medical advice.<br>
-                🔒 <b>PRIVACY REMINDER:</b> Please do <b>not</b> type any personal details (such as your full name, IC/ID number, phone number, or home address).
+                <b>DISCLAIMER:</b> General health information only, not professional medical advice.<br>
+                <b>PRIVACY REMINDER:</b> Please do <b>not</b> type any personal details (such as your full name, IC/ID number, phone number, or home address).
             </div>
             """,
             elem_id="footer-disclaimer"
