@@ -1,0 +1,41 @@
+body {
+    background-color: #fdf2f2;
+}
+
+.gradio-container {
+    background-color: #ffffff !important;
+    border-radius: 20px !important;
+    box-shadow: 0 4px 20px rgba(220, 53, 69, 0.08) !important;
+    font-family: 'Varela Round', sans-serif !important;
+}
+
+/* Header & Title styling */
+h1 {
+    color: #d9534f !important;
+    font-weight: 700 !important;
+}
+
+/* Chat bubble*/
+.message.user {
+    background-color: #fce8e6 !important;
+    color: #4a2c2a !important;
+    border-radius: 14px !important;
+}
+
+.message.bot {
+    background-color: #ffffff !important;
+    border: 1px solid #f8d7da !important;
+    color: #333333 !important;
+    border-radius: 14px !important;
+}
+
+/* Button & interactive elements */
+button.primary {
+    background-color: #d9534f !important;
+    color: white !important;
+    border-radius: 12px !important;
+}
+
+button.primary:hover {
+    background-color: #c9302c !important;
+}
