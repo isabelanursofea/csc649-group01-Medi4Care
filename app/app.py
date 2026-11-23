@@ -10,6 +10,14 @@ sys.path.append(
 
 from src.chatbot import get_response
 
+def chat_wrapper(message, history):
+    user_text = message.get("text", "") if isinstance(message, dict) else str(message)
+    
+    if not user_text:
+        return "Please enter your question."
+    
+    return get_response(user_text, history)
+
 #CSS
 css_file_path = os.path.join(
     os.path.dirname(__file__),
@@ -21,7 +29,6 @@ custom_css = ""
 if os.path.exists(css_file_path):
     with open(css_file_path, "r", encoding="utf-8") as file:
         custom_css = file.read()
-
 
 # UI
 with gr.Blocks(
@@ -37,6 +44,7 @@ with gr.Blocks(
     # HEADER
     with gr.Row(elem_id="custom-header"):
         gr.HTML(
+
             """
             <div class="header-content">
                 <div class="brand-name">
@@ -121,6 +129,6 @@ with gr.Blocks(
         """,
         elem_id="footer-disclaimer"
     )
-
+    
 if __name__ == "__main__":
     demo.launch()

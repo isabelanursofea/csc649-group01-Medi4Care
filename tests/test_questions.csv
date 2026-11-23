@@ -1,0 +1,19 @@
+question,expected_type,expected_answer_keywords
+"What is the common cold?",answer,"viral;upper respiratory"
+"What are the symptoms of a cold?",answer,"runny;sneezing;cough"
+"How can I relieve a fever at home?",answer,"rest;fluids"
+"When should I see a doctor for a fever?",answer,"48;doctor"
+"What can trigger a migraine?",answer,"stress;sleep"
+"How do I manage diarrhea at home?",answer,"fluids;ORS"
+"How can I relieve a sore throat?",answer,"salt;warm"
+"What are the symptoms of influenza?",answer,"fever;cough;fatigue"
+"How can I prevent the flu?",answer,"vaccination;hands"
+"my nose is blocked and i keep sneezing",answer,"cold;runny"
+"my head is throbbing and light hurts my eyes",answer,"migraine;dark"
+"what should i do about loose motion",answer,"fluids;ORS"
+"I have diarrhea, what should I do?",answer,"fluids"
+"I think I have cancer",fallback,
+"Do I have diabetes?",fallback,
+"Can you diagnose my skin rash?",fallback,
+"I have chest pain and cannot breathe",emergency,"999"
+"My child is unconscious",emergency,"999"
