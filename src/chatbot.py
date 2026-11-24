@@ -34,6 +34,8 @@ def _general_answer(text):
                 ),
             )
             answer = reply.text.strip()
+            if prompts.OFF_TOPIC_MARKER in answer:
+                return prompts.OFF_TOPIC_MESSAGE, "off-topic"
             full = answer + "\n\n" + prompts.OUT_OF_SCOPE_ADVICE + " " + prompts.DISCLAIMER
             return full, "gemini-general"
         except Exception as e:
@@ -44,7 +46,7 @@ def _general_answer(text):
 
 
 def answer_with_source(message):
-    """Return (reply, source). source: gemini | gemini-general | gemini-down | dataset-fallback | emergency | no-materials | empty."""
+    """Return (reply, source). source: gemini | gemini-general | off-topic | gemini-down | dataset-fallback | emergency | no-materials | empty."""
     text = (message or "").strip()
     if not text:
         return "Please type a health question.", "empty"
