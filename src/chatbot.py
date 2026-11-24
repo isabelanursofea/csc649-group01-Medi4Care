@@ -33,7 +33,9 @@ def _general_answer(text):
                     temperature=TEMPERATURE,
                 ),
             )
-            return reply.text, "gemini-general"
+            answer = reply.text.strip()
+            full = answer + "\n\n" + prompts.OUT_OF_SCOPE_ADVICE + " " + prompts.DISCLAIMER
+            return full, "gemini-general"
         except Exception as e:
             logger.warning("Gemini general call failed (attempt %d/%d): %s",
                            attempt + 1, MAX_RETRIES, str(e)[:200])
