@@ -1,80 +1,630 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
 
-/* Background*/
-body, .gradio-container {
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    background: linear-gradient(135deg, #fff1f2 0%, #fff5f5 50%, #fef2f2 100%) !important;
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #fffafa !important;
+    font-family:'Poppins', sans-serif !important;
 }
 
 .gradio-container {
-    max-width: 1000px !important;
-    margin: 25px auto !important;
-    border-radius: 28px !important;
-    box-shadow: 0 16px 40px rgba(225, 29, 72, 0.06) !important;
-    border: 1px solid rgba(254, 205, 211, 0.6) !important;
-    background-color: rgba(255, 255, 255, 0.95) !important;
-    backdrop-filter: blur(10px);
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    max-height: 100vh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #fffafa !important;
+    color: #333333 !important;
+    font-family:'Poppins', sans-serif !important;
 }
 
-/* Header*/
-h1 {
-    color: #e11d48 !important;
-    font-weight: 700 !important;
-    font-size: 1.75rem !important;
-    letter-spacing: -0.5px;
+footer {
+    display: none !important;
 }
 
-/* Bubble message*/
-.message-wrap .message.user {
-    background-color: #ffe4e6 !important;
-    color: #4c0519 !important;
-    border-radius: 20px 20px 4px 20px !important;
-    padding: 14px 20px !important;
-    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.04) !important;
+
+/* ==========================================
+   HEADER 
+========================================== */
+
+#custom-header,
+#header-brand {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+
+    z-index: 1000 !important;
+
+    width: 100% !important;
+    height: 78px !important;
+    min-height: 78px !important;
+    max-height: 78px !important;
+
+    margin: 0 !important;
+    padding: 8px 20px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: #ffffff !important;
+    border-bottom: 1px solid #f1dadd !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
 }
 
-.message-wrap .message.bot {
-    background-color: #ffffff !important;
-    border: 1px solid #fecdd3 !important;
-    color: #1e293b !important;
-    border-radius: 20px 20px 20px 4px !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02) !important;
-    padding: 14px 20px !important;
+#header-brand > div,
+#custom-header > div,
+#custom-header .wrap {
+    width: 100% !important;
+    background: #ffffff !important;
 }
 
-/*Textbox*/
-textarea {
-    border-radius: 16px !important;
-    border: 1.5px solid #fecdd3 !important;
-    background-color: #ffffff !important;
-    padding: 12px 16px !important;
-    font-size: 0.95rem !important;
+.header-content {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
 }
 
-textarea:focus {
-    border-color: #e11d48 !important;
-    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.08) !important;
+.brand-name {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
 }
 
-/* Button*/
-button.primary {
-    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%) !important;
-    color: white !important;
-    border-radius: 14px !important;
+.brand-main {
+    color: #a71930;
+}
+
+.brand-highlight {
+    color: #e04457;
+}
+
+.brand-subtitle {
+    display: block;
+    width: 100%;
+    margin-top: 3px;
+
+    color:#000000;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+
+/* ==========================================
+   MAIN CONTENT
+========================================== */
+
+#main-container {
+    position: fixed !important;
+
+    top: 78px !important;
+    bottom: 145px !important;
+    left: 5% !important;
+
+    width: 90% !important;
+    max-width: 1350px !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 18px 0 8px !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+
+    overflow: hidden !important;
+}
+
+
+/* ==========================================
+   WELCOME SECTION
+========================================== */
+
+.welcome-section {
+    width: 100%;
+    flex: 0 0 auto !important;
+
+    margin: 5px 0 8px !important;
+    padding: 5px !important;
+}
+
+.welcome-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 7px 14px;
+    border-radius: 30px;
+
+    background: #fcebed;
+    color: #a71930;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
+    background: #d93648;
+    box-shadow: 0 0 0 4px #f6d8dd;
+}
+
+.welcome-section h1 {
+    margin: 12px 0 8px !important;
+
+    color: #333333;
+    font-size: clamp(27px, 3vw, 40px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.welcome-section h1 span {
+    color: #b42338;
+}
+
+.welcome-section p {
+    margin: 0 !important;
+
+    color: #777777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   CHAT INTERFACE LAYOUT
+========================================== */
+
+#main-container gradio-chatinterface {
+    display: flex !important;
+    flex-direction: column !important;
+
+    width: 100% !important;
+    flex: 1 1 0% !important;
+
+    min-height: 0 !important;
+    max-height: 100% !important;
+
+    overflow: hidden !important;
+}
+
+#main-container gradio-chatinterface > div {
+    display: flex !important;
+    flex-direction: column !important;
+
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+
+    overflow: hidden !important;
+}
+
+
+/* ==========================================
+   CHATBOT WINDOW
+========================================== */
+
+#medi-chatbot {
+    width: 100% !important;
+    max-width: 100% !important;
+
+    flex: 1 1 auto !important;
+    min-height: 100px !important;
+
+    margin: 0 0 10px !important;
+
+    font-size: 14px !important;
     font-weight: 600 !important;
-    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.2) !important;
-    border: none !important;
-    transition: all 0.2s ease-in-out !important;
+
+    background: #ffffff !important;
+    border: 1px solid #f0dadd !important;
+    border-radius: 18px !important;
+
+    box-shadow: 0 5px 25px rgba(120, 20, 35, 0.05) !important;
+
+    overflow-y: auto !important;
 }
 
-button.primary:hover {
-    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%) !important;
-    transform: translateY(-1px);
+#medi-chatbot .wrap {
+    height: 100% !important;
+    min-height: 0 !important;
+    background: #ffffff !important;
 }
 
-/*Examples Card Style*/
-.wrap.svelte-1l4c6co, .examples dataset {
-    background-color: #fff1f2 !important;
+#medi-chatbot .message {
     border-radius: 16px !important;
-    border: 1px solid #ffe4e6 !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    line-height: 1.6 !important;
+}
+
+#medi-chatbot .message.user {
+    background: #fcebed !important;
+    color: #681526 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    border: 1px solid #f3d1d7 !important;
+}
+
+#medi-chatbot .message.bot {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-weight: 600 !important;
+    border: 1px solid #f0e4e6 !important;
+}
+
+
+/* ==========================================
+   INPUT AREA
+========================================== */
+
+/* Input container */
+#main-container gradio-chatinterface .input-container {
+    position: relative !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    flex: 0 0 auto !important;
+
+    width: 100% !important;
+    min-height: 58px !important;
+    height: 58px !important;
+
+    margin: 8px 0 10px !important;
+    padding: 6px 8px 6px 15px !important;
+
+    background: #ffffff !important;
+    border: 1px solid #f0dadd !important;
+    border-radius: 16px !important;
+
+    box-shadow: 0 3px 10px rgba(120, 20, 35, 0.05) !important;
+
+    overflow: visible !important;
+}
+
+/* Textbox wrapper */
+#medi-input {
+    display: flex !important;
+
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    background: #F4C2C8 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Textbox itself */
+#medi-input textarea {
+    width: 100% !important;
+
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+
+    margin: 0 !important;
+    padding: 11px 8px !important;
+
+    background: #fff1f3 !important;
+    border: 1px solid #f0dadd !important;
+    outline: none !important;
+    box-shadow: none !important;
+
+    color:#000000 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    resize: none !important;
+}
+
+#medi-input textarea::placeholder {
+    color: #000000 !important;
+}
+
+
+/* ==========================================
+   SEND BUTTON
+========================================== */
+
+#medi-input button {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    flex: 0 0 36px !important;
+
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+
+    height: 36px !important;
+    min-height: 36px !important;
+
+    margin: 2px !important;
+    padding: 0 !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: #b42338 !important;
+    color: #ffffff !important;
+
+    border: none !important;
+    border-radius: 50% !important;
+
+    font-size: 16px !important;
+    font-weight: 600 !important;
+
+    box-shadow: none !important;
+    transition: background 0.2s ease !important;
+}
+
+/* Send button hover */
+#medi-input button:hover {
+    background: #921b2d !important;
+}
+
+/* Send icon */
+#medi-input button svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    fill: #ffffff !important;
+    margin: 0 auto !important;
+}
+
+
+/* ==========================================
+   SUGGESTED QUESTIONS
+========================================== */
+
+#main-container .examples {
+    flex: 0 0 auto !important;
+
+    width: 100% !important;
+
+    margin-top: 8px !important;
+    gap: 10px !important;
+}
+
+#main-container .examples button {
+    min-height: 45px !important;
+
+    padding: 10px 12px !important;
+
+    background: #ffffff !important;
+    border: 1px solid #eedadd !important;
+    border-radius: 14px !important;
+
+    color: #454545 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+#main-container .examples button:hover {
+    background: #fff1f3 !important;
+    border-color: #d93648 !important;
+    color: #a71930 !important;
+}
+
+
+/* ==========================================
+   DISCLAIMER
+========================================== */
+
+#footer-disclaimer {
+    position: fixed !important;
+
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+
+    z-index: 1000 !important;
+
+    width: 100% !important;
+    height: 108px !important;
+    min-height: 108px !important;
+    max-height: 108px !important;
+
+    margin: 0 !important;
+    padding: 10px 20px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: #fff2f4 !important;
+    border-top: 1px solid #f1dadd !important;
+}
+
+.disclaimer-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 850px;
+
+    margin: 0 auto !important;
+    padding: 0 !important;
+
+    gap: 15px;
+}
+
+.disclaimer-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 38px;
+
+    width: 38px;
+    height: 38px;
+
+    border-radius: 50%;
+
+    background: #f8dce1;
+    color: #a71930;
+
+    font-size: 19px;
+}
+
+.disclaimer-text {
+    color: #777777;
+
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.disclaimer-text b {
+    color: #a71930;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+.disclaimer-text p {
+    margin: 2px 0 5px !important;
+}
+
+
+/* ==========================================
+   TABLET RESPONSIVE
+========================================== */
+
+@media screen and (max-width: 900px) {
+
+    #main-container {
+        left: 4% !important;
+        width: 92% !important;
+    }
+
+    .welcome-section h1 {
+        font-size: 32px !important;
+    }
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVE
+========================================== */
+
+@media screen and (max-width: 600px) {
+
+    #custom-header,
+    #header-brand {
+        height: 68px !important;
+        min-height: 68px !important;
+        max-height: 68px !important;
+    }
+
+    #main-container {
+        top: 68px !important;
+        bottom: 145px !important;
+
+        left: 3% !important;
+        width: 94% !important;
+
+        padding-top: 12px !important;
+    }
+
+    .brand-name {
+        font-size: 23px;
+    }
+
+    .welcome-section h1 {
+        font-size: 26px !important;
+    }
+
+    .welcome-section p {
+        font-size: 12px !important;
+    }
+
+    #medi-chatbot {
+        border-radius: 14px !important;
+    }
+
+    #main-container gradio-chatinterface .input-container {
+        min-height: 54px !important;
+        height: 54px !important;
+
+        padding: 5px 7px 5px 12px !important;
+    }
+
+    #medi-input textarea {
+        height: 40px !important;
+        min-height: 40px !important;
+        max-height: 40px !important;
+
+        font-size: 13px !important;
+    }
+
+    /* Mobile send button */
+    #medi-input button {
+        width: 40px !important;
+        min-width: 40px !important;
+        max-width: 40px !important;
+
+        height: 40px !important;
+        min-height: 40px !important;
+    }
+
+    #footer-disclaimer {
+        height: 108px !important;
+        min-height: 108px !important;
+        max-height: 108px !important;
+
+        padding: 8px 10px !important;
+    }
+
+    .disclaimer-content {
+        gap: 8px;
+    }
+
+    .disclaimer-icon {
+        flex: 0 0 30px;
+        width: 30px;
+        height: 30px;
+        font-size: 15px;
+    }
+
+    .disclaimer-text {
+        font-size: 9px;
+    }
+
+    .disclaimer-text b {
+        font-size: 10px;
+    }
 }

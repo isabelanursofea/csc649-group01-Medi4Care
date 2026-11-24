@@ -18,6 +18,7 @@ def chat_wrapper(message, history):
     
     return get_response(user_text, history)
 
+#CSS
 css_file_path = os.path.join(
     os.path.dirname(__file__),
     "style.css"
@@ -29,6 +30,7 @@ if os.path.exists(css_file_path):
     with open(css_file_path, "r", encoding="utf-8") as file:
         custom_css = file.read()
 
+# UI
 with gr.Blocks(
     css=custom_css,
     title="Medi4Care",
@@ -42,6 +44,7 @@ with gr.Blocks(
     # HEADER
     with gr.Row(elem_id="custom-header"):
         gr.HTML(
+
             """
             <div class="header-content">
                 <div class="brand-name">
@@ -69,8 +72,8 @@ with gr.Blocks(
             </div>
             """
         )
-    
-    # CHAT INTERFACE
+
+        # CHAT INTERFACE
         gr.ChatInterface(
             fn=chat_wrapper,
 
@@ -89,7 +92,6 @@ with gr.Blocks(
 
                 submit_btn="➤"
             ),
-
 
             examples=[
                 "What is the common cold?",
