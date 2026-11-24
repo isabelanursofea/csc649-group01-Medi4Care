@@ -20,6 +20,9 @@ EMERGENCY_KEYWORDS = [
     "chest pain", "can't breathe", "cannot breathe", "difficulty breathing",
     "unconscious", "seizure", "severe bleeding", "stroke", "overdose",
     "suicid", "coughing blood", "vomiting blood",
+    "hit my head", "hurt my head", "bumped my head", "head injury",
+    "blow to the head", "passed out", "fainted", "heart attack",
+    "not breathing", "poisoned", "swallowed poison",
 ]
 
 SYSTEM_PROMPT = """You are Medi4Care, a healthcare information assistant.
