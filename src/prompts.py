@@ -7,13 +7,13 @@ DISCLAIMER = (
 
 # Fixed advice added after every answer to a question outside the dataset.
 OUT_OF_SCOPE_ADVICE = (
-    "I can't diagnose or give personal medical advice, and this topic is not "
-    "covered by our verified materials. If you are worried about your "
+    "I can't diagnose or give personal medical advice, and this topic is "
+    "outside the health information I can provide. If you are worried about your "
     "symptoms, please see a doctor or seek medical attention."
 )
 
 NO_MATERIALS_MESSAGE = (
-    "Sorry, we don't have the materials for this topic for now. "
+    "I'm sorry, I'm not able to help with this topic right now. "
     "I can only help with: common cold, fever, migraine, stomach ache and "
     "diarrhea, sore throat and influenza (flu). "
     + OUT_OF_SCOPE_ADVICE + " " + DISCLAIMER
@@ -38,7 +38,7 @@ Rules:
 - Answer ONLY using the reference Q&A provided. Do not add facts that are not in it.
 - Do not diagnose, and do not recommend specific medicines or dosages.
 - Keep answers short, clear and friendly.
-- If the reference does not answer the question, say you don't have the materials.
+- If the reference only partly answers the question, share what it does say and politely suggest speaking to a doctor or healthcare professional for anything more. Never say you "do not have the materials" or "do not have information".
 - For serious or worsening symptoms, advise seeing a doctor or calling 999.
 - End with: "{disclaimer}"
 """.format(disclaimer=DISCLAIMER)
