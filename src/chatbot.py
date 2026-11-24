@@ -1,5 +1,6 @@
 """Main backend entry point: get_response(message, history) -> str."""
 import logging
+import re
 import time
 
 from google import genai
@@ -45,8 +46,17 @@ def _general_answer(text):
     return prompts.AI_DOWN_NOTICE + "\n\n" + prompts.NO_MATERIALS_MESSAGE, "gemini-down"
 
 
+def _small_talk(text):
+    """Return a friendly reply if the whole message is a greeting, thanks or goodbye."""
+    cleaned = re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", text.lower())).strip()
+    for pattern, reply in prompts.SMALL_TALK:
+        if re.fullmatch(pattern, cleaned):
+            return reply
+    return None
+
+
 def answer_with_source(message):
-    """Return (reply, source). source: gemini | gemini-general | off-topic | gemini-down | dataset-fallback | emergency | no-materials | empty."""
+    """Return (reply, source). source: gemini | gemini-general | small-talk | off-topic | gemini-down | dataset-fallback | emergency | no-materials | empty."""
     text = (message or "").strip()
     if not text:
         return "Please type a health question.", "empty"
@@ -54,6 +64,10 @@ def answer_with_source(message):
     lowered = text.lower()
     if any(k in lowered for k in prompts.EMERGENCY_KEYWORDS):
         return prompts.EMERGENCY_MESSAGE, "emergency"
+
+    small_talk = _small_talk(text)
+    if small_talk:
+        return small_talk, "small-talk"
 
     results = _retriever.search(text)
     if not _retriever.is_relevant(results):

@@ -72,6 +72,26 @@ OFF_TOPIC_MESSAGE = (
 # Gemini replies with this word when a question is not about health.
 OFF_TOPIC_MARKER = "OFF_TOPIC"
 
+# Friendly small talk, matched only when the WHOLE message is a greeting,
+# thanks or goodbye (so "hi, I have a fever" still goes to the normal flow).
+SMALL_TALK = [
+    (
+        r"(hi|hello|hey|hai|helo|salam|assalamualaikum|good (morning|afternoon|evening|day))( there| bot| medi4care)?",
+        "Hello! I'm Medi4Care, your healthcare assistant. You can ask me about "
+        "the common cold, fever, migraine, stomach ache and diarrhea, sore "
+        "throat or influenza (flu). How can I help you today?",
+    ),
+    (
+        r"(thanks|thank you|thank u|thx|terima kasih)( so much| very much| a lot)?",
+        "You're welcome! Feel free to ask me anything else about common "
+        "illnesses. Take care!",
+    ),
+    (
+        r"(bye|goodbye|good bye|see you|see ya|cya)( bot| later)?",
+        "Goodbye, take care! If your symptoms get worse, please see a doctor.",
+    ),
+]
+
 AI_DOWN_NOTICE = (
     "The AI service is temporarily unavailable right now, so I can't answer "
     "from my general knowledge. Please try again in a few minutes."
