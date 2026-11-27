@@ -65,7 +65,8 @@ Rules:
 """
 
 OFF_TOPIC_MESSAGE = (
-    "I'm a chatbot for healthcare and common illnesses. "
+    "I'm a chatbot for healthcare and common illnesses: common cold, fever, "
+    "migraine, stomach ache and diarrhea, sore throat and influenza (flu). "
     "I'm not sure how to answer your question. "
     "My best friend, Google, can help you."
 )
