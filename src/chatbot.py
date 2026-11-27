@@ -9,6 +9,7 @@ from google.genai import types
 from src import prompts
 from src.config import GEMINI_API_KEY, MODEL_NAME, TEMPERATURE
 from src.retrieval import Retriever
+from src.text_checks import is_emergency
 
 logger = logging.getLogger(__name__)
 MAX_RETRIES = 2
@@ -61,8 +62,7 @@ def answer_with_source(message):
     if not text:
         return "Please type a health question.", "empty"
 
-    lowered = text.lower()
-    if any(k in lowered for k in prompts.EMERGENCY_KEYWORDS):
+    if is_emergency(text):
         return prompts.EMERGENCY_MESSAGE, "emergency"
 
     small_talk = _small_talk(text)
