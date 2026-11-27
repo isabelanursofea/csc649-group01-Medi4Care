@@ -47,6 +47,12 @@ def _general_answer(text):
     return prompts.AI_DOWN_NOTICE + "\n\n" + prompts.NO_MATERIALS_MESSAGE, "gemini-down"
 
 
+def _dataset_fallback(results):
+    """Gemini is unavailable: say so, then show the closest dataset answer."""
+    parts = [prompts.DATASET_FALLBACK_NOTICE, results[0]["answer"], prompts.DISCLAIMER]
+    return "\n\n".join(parts), "dataset-fallback"
+
+
 def _small_talk(text):
     """Return a friendly reply if the whole message is a greeting, thanks or goodbye."""
     cleaned = re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", text.lower())).strip()
@@ -77,7 +83,7 @@ def answer_with_source(message):
         return _general_answer(text)
 
     if _client is None:  # no API key: fall back to the best dataset answer
-        return results[0]["answer"] + "\n\n" + prompts.DISCLAIMER, "dataset-fallback"
+        return _dataset_fallback(results)
 
     for attempt in range(MAX_RETRIES):
         try:
@@ -95,7 +101,7 @@ def answer_with_source(message):
                            attempt + 1, MAX_RETRIES, str(e)[:200])
             time.sleep(2 ** attempt)  # 1s, 2s, 4s
 
-    return results[0]["answer"] + "\n\n" + prompts.DISCLAIMER, "dataset-fallback"
+    return _dataset_fallback(results)
 
 
 def get_response(message, history=None):

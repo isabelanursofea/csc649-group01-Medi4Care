@@ -94,6 +94,11 @@ SMALL_TALK = [
     ),
 ]
 
+DATASET_FALLBACK_NOTICE = (
+    "The AI service is temporarily unavailable, so here is the closest answer "
+    "from our verified information:"
+)
+
 AI_DOWN_NOTICE = (
     "The AI service is temporarily unavailable right now, so I can't answer "
     "from my general knowledge. Please try again in a few minutes."
