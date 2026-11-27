@@ -10,6 +10,43 @@ EMERGENCY_VOCABULARY = [
 ]
 
 
+# A question counts as health-related if it contains any of these.
+HEALTH_WORD_STARTS = (  # also matches longer forms, e.g. "infect" -> "infection"
+    "health", "symptom", "disease", "infect", "virus", "viral", "bacteri",
+    "medic", "doctor", "hospital", "clinic", "nurse", "pharmac", "treat",
+    "diagnos", "vaccin", "fever", "cough", "sneez", "migraine", "headache",
+    "diarrh", "vomit", "nause", "dizz", "allerg", "rash", "itch", "swell",
+    "swollen", "cancer", "diabet", "asthma", "injur", "wound", "bleed",
+    "stomach", "tummy", "throat", "influenza", "fatigue", "breath",
+    "dehydrat", "pregnan", "depress", "anxi", "nutrition",
+)
+HEALTH_WORDS = {  # whole words only, so "pain" does not match "painting"
+    "ill", "illness", "illnesses", "sick", "flu", "cold", "colds", "pain",
+    "pains", "painful", "ache", "aches", "aching", "sore", "hurt", "hurts",
+    "hurting", "burn", "burns", "burnt", "cramp", "cramps", "chill", "chills",
+    "nose", "nasal", "runny", "stuffy", "ear", "ears", "eye", "eyes", "head",
+    "neck", "back", "chest", "skin", "mouth", "tooth", "teeth", "leg", "legs",
+    "arm", "arms", "foot", "feet", "knee", "body", "blood", "heart", "lung",
+    "lungs", "liver", "kidney", "bone", "bones", "muscle", "joint", "stool",
+    "urine", "pee", "poop", "motion", "discharge", "smelly", "sweat",
+    "sweating", "tired", "weak", "sleep", "stress", "mental", "diet", "feel",
+    "feels", "feeling", "unwell", "cure", "remedy", "fluids", "hygiene",
+}
+BOT_PHRASES = (  # questions about the chatbot itself
+    "medi4care", "who are you", "what are you", "what can you do", "chatbot",
+    "ai model", "your name",
+)
+
+
+def is_health_related(text):
+    """True if the question is about health or about the chatbot."""
+    lowered = text.lower()
+    if any(phrase in lowered for phrase in BOT_PHRASES):
+        return True
+    words = re.findall(r"[a-z]+", lowered)
+    return any(w in HEALTH_WORDS or w.startswith(HEALTH_WORD_STARTS) for w in words)
+
+
 def edit_distance(a, b):
     """Number of typos between two words (insert, delete, replace or swap)."""
     rows = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]

@@ -9,7 +9,7 @@ from google.genai import types
 from src import prompts
 from src.config import GEMINI_API_KEY, MODEL_NAME, TEMPERATURE
 from src.retrieval import Retriever
-from src.text_checks import is_emergency
+from src.text_checks import is_emergency, is_health_related
 
 logger = logging.getLogger(__name__)
 MAX_RETRIES = 2
@@ -68,6 +68,9 @@ def answer_with_source(message):
     small_talk = _small_talk(text)
     if small_talk:
         return small_talk, "small-talk"
+
+    if not is_health_related(text):  # unrelated: reply without calling Gemini
+        return prompts.OFF_TOPIC_MESSAGE, "off-topic"
 
     results = _retriever.search(text)
     if not _retriever.is_relevant(results):
