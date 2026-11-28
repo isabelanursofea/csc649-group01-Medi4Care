@@ -68,7 +68,7 @@ OFF_TOPIC_MESSAGE = (
     "I'm a chatbot for healthcare and common illnesses: common cold, fever, "
     "migraine, stomach ache and diarrhea, sore throat and influenza (flu). "
     "I'm not sure how to answer your question. "
-    "My best friend, Google, can help you."
+    "Google has many more resources than I do for this question."
 )
 
 # Gemini replies with this word when a question is not about health.
@@ -76,12 +76,33 @@ OFF_TOPIC_MARKER = "OFF_TOPIC"
 
 # Friendly small talk, matched only when the WHOLE message is a greeting,
 # thanks or goodbye (so "hi, I have a fever" still goes to the normal flow).
+GREETING_ENDING = r"( there| bot| medi4care)?"
+INTRODUCTION = (
+    "I'm Medi4Care, your healthcare assistant. You can ask me about the common "
+    "cold, fever, migraine, stomach ache and diarrhea, sore throat or "
+    "influenza (flu). How can I help you today?"
+)
+
+# Each greeting is answered with the matching greeting.
+GREETINGS = [
+    (r"(hi|hello|hey|hai|helo)", "Hello!"),
+    (r"(salam|ass?alamm?ualaikum|assalamu alaikum)"
+     r"( warahmatullahi( wabarakatuh)?)?", "Waalaikumsalam!"),
+    (r"(good )?morning", "Good morning!"),
+    (r"(good )?afternoon", "Good afternoon!"),
+    (r"(good )?evening", "Good evening!"),
+    (r"good day", "Good day!"),
+    (r"selamat pagi", "Selamat pagi!"),
+    (r"selamat petang", "Selamat petang!"),
+]
+
 SMALL_TALK = [
+    (pattern + GREETING_ENDING, f"{greeting} {INTRODUCTION}")
+    for pattern, greeting in GREETINGS
+] + [
     (
-        r"(hi|hello|hey|hai|helo|salam|assalamualaikum|good (morning|afternoon|evening|day))( there| bot| medi4care)?",
-        "Hello! I'm Medi4Care, your healthcare assistant. You can ask me about "
-        "the common cold, fever, migraine, stomach ache and diarrhea, sore "
-        "throat or influenza (flu). How can I help you today?",
+        r"(good ?night|selamat malam)" + GREETING_ENDING,
+        "Good night! Rest well and take care. If you feel unwell, please see a doctor.",
     ),
     (
         r"(thanks|thank you|thank u|thx|terima kasih)( so much| very much| a lot)?",
