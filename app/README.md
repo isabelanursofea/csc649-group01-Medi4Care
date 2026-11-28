@@ -1,7 +1,7 @@
 ## How to Open the Clinic Website & Medi4Care Chatbot
 
 ### 1. Start the Medi4Care Chatbot
-From the root project directory (`csc649-group01-healthbuddy-main`), launch the Gradio application:
+From the root project directory, launch the Gradio application:
 
 ```bash
 python app/app.py
