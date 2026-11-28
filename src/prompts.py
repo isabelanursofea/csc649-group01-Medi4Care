@@ -68,7 +68,7 @@ OFF_TOPIC_MESSAGE = (
     "I'm a chatbot for healthcare and common illnesses: common cold, fever, "
     "migraine, stomach ache and diarrhea, sore throat and influenza (flu). "
     "I'm not sure how to answer your question. "
-    "Google has a much more resource than me for this question."
+    "Google has many more resources than I do for this question."
 )
 
 # Gemini replies with this word when a question is not about health.
