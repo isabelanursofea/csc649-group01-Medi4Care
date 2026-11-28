@@ -10,13 +10,22 @@ sys.path.append(
 
 from src.chatbot import get_response
 
+# Shown in the chat while the reply is being prepared (animated in style.css)
+LOADING_HTML = (
+    '<div class="medi-loader" role="status" aria-label="Preparing your answer">'
+    '<span>🩺</span><span>💊</span><span>🌡️</span><span>🩹</span><span>❤️</span>'
+    '</div>'
+)
+
 def chat_wrapper(message, history):
     user_text = message.get("text", "") if isinstance(message, dict) else str(message)
-    
+
     if not user_text:
-        return "Please enter your question."
-    
-    return get_response(user_text, history)
+        yield "Please enter your question."
+        return
+
+    yield LOADING_HTML
+    yield get_response(user_text, history)
 
 #CSS
 css_file_path = os.path.join(
@@ -100,7 +109,10 @@ with gr.Blocks(
                 "What are the effective treatments for a cold?"
             ],
 
-            cache_examples=False
+            cache_examples=False,
+
+            # hide the default "processing | 1.9/0.9s" timer
+            show_progress="hidden"
         )
 
     # DISCLAIMER
