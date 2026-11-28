@@ -6,9 +6,9 @@ Medi4Care is a healthcare chatbot that gives general information about 6 common 
 
 | Name | GitHub username | Role |
 |------|-----------------|------|
-| Isabela Nursofea binti Noor Azman| isabelanursofea | Project Leader |
-| Nicole Marsha binti Lucius| nicolemarsha | Frontend Developer |
-| Christiano Claudio Christopher | CTeno24 | Backend Developer / Model Integrator|
+| Isabela Nursofea binti Noor Azman | isabelanursofea | Project Leader |
+| Nicole Marsha binti Lucius | nicolemarsha | Frontend Developer |
+| Christiano Claudio Christopher | CTeno24 | Backend Developer / Model Integrator |
 | Eyva Greaty Geoffrey | eyvagreaty | Domain Specialist |
 
 CSC649 Group 01, Universiti Teknologi MARA (UiTM). Lecturer: Dr Tengku Zatul Hidayah.
@@ -17,11 +17,12 @@ CSC649 Group 01, Universiti Teknologi MARA (UiTM). Lecturer: Dr Tengku Zatul Hid
 
 **Domain:** Healthcare, limited to common illnesses. We chose a small scope so users do not use the chatbot to guess serious diseases such as cancer.
 
-**Dataset:** `data/` contains [30] question and answer pairs in CSV format (columns `Question` and `Answer`) for 6 common illnesses. We wrote the answers ourselves in simple English and summarised them from these sources:
+**Dataset:** `data/` contains 41 question and answer pairs in CSV format (columns `Question` and `Answer`) for 6 common illnesses and 1 question about Medi4Care. We wrote the answers ourselves in simple English and summarised them from these sources:
 
 - MedlinePlus
 - World Health Organization (WHO)
 - PubMed
+- Centers for Disease Control and Prevention (CDC)
 
 The dataset has no personal data. See the note in `data/` for details.
 
@@ -64,12 +65,17 @@ You need Python 3.10 or newer.
    GEMINI_API_KEY=your-real-key
    ```
    Never commit the `.env` file.
-5. Start the chatbot:
+5. Start the Medi4Care chatbot. From the project folder, run:
    ```
    python app/app.py
    ```
-6. Open http://127.0.0.1:7860 in your browser.
-7. To see the chatbot on the mock clinic website, keep the chatbot running and open `app/website/index.html` in your browser. Click the chat button in the bottom-right corner.
+   Wait until the terminal says the server is running at http://127.0.0.1:7860. You can already chat there.
+6. To see the chatbot on the mock clinic website, open a **second terminal** in the project folder and run:
+   ```
+   python -m http.server 8000 --directory app/website
+   ```
+   Open http://localhost:8000 in your browser.
+7. Click the **"Need Help? Medi4Care is here to assist"** chat button in the bottom-right corner of the clinic home page. It opens the Medi4Care chat at http://127.0.0.1:7860.
 
 **Run the tests:**
 ```
@@ -85,7 +91,7 @@ The test questions are in `tests/test_questions.csv`. The script prints PASS or 
 ## Limitations
 
 - It only covers 6 common illnesses. For other questions it gives a fallback message.
-- The dataset is small ([30] pairs), so rephrased questions or spelling mistakes can still get the wrong answer.
+- The dataset is small (41 pairs), so rephrased questions or spelling mistakes can still get the wrong answer.
 - Emergency detection uses keywords. It can miss unusual wording.
 - It does not know the user's age, weight or medical history, and some answers (for example fever) are general.
 - The Gemini free tier has usage limits. If the limit is reached, the chatbot shows a "service unavailable" message.
