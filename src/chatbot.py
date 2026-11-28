@@ -1,5 +1,6 @@
 """Main backend entry point: get_response(message, history) -> str."""
 import logging
+import re
 import time
 
 from google import genai
@@ -8,6 +9,7 @@ from google.genai import types
 from src import prompts
 from src.config import GEMINI_API_KEY, MODEL_NAME, TEMPERATURE
 from src.retrieval import Retriever
+from src.text_checks import is_emergency, is_health_related
 
 logger = logging.getLogger(__name__)
 MAX_RETRIES = 2
@@ -33,7 +35,11 @@ def _general_answer(text):
                     temperature=TEMPERATURE,
                 ),
             )
-            return reply.text, "gemini-general"
+            answer = reply.text.strip()
+            if prompts.OFF_TOPIC_MARKER in answer:
+                return prompts.OFF_TOPIC_MESSAGE, "off-topic"
+            full = answer + "\n\n" + prompts.OUT_OF_SCOPE_ADVICE + " " + prompts.DISCLAIMER
+            return full, "gemini-general"
         except Exception as e:
             logger.warning("Gemini general call failed (attempt %d/%d): %s",
                            attempt + 1, MAX_RETRIES, str(e)[:200])
@@ -41,22 +47,43 @@ def _general_answer(text):
     return prompts.AI_DOWN_NOTICE + "\n\n" + prompts.NO_MATERIALS_MESSAGE, "gemini-down"
 
 
+def _dataset_fallback(results):
+    """Gemini is unavailable: say so, then show the closest dataset answer."""
+    parts = [prompts.DATASET_FALLBACK_NOTICE, results[0]["answer"], prompts.DISCLAIMER]
+    return "\n\n".join(parts), "dataset-fallback"
+
+
+def _small_talk(text):
+    """Return a friendly reply if the whole message is a greeting, thanks or goodbye."""
+    cleaned = re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", text.lower())).strip()
+    for pattern, reply in prompts.SMALL_TALK:
+        if re.fullmatch(pattern, cleaned):
+            return reply
+    return None
+
+
 def answer_with_source(message):
-    """Return (reply, source). source: gemini | gemini-general | gemini-down | dataset-fallback | emergency | no-materials | empty."""
+    """Return (reply, source). source: gemini | gemini-general | small-talk | off-topic | gemini-down | dataset-fallback | emergency | no-materials | empty."""
     text = (message or "").strip()
     if not text:
         return "Please type a health question.", "empty"
 
-    lowered = text.lower()
-    if any(k in lowered for k in prompts.EMERGENCY_KEYWORDS):
+    if is_emergency(text):
         return prompts.EMERGENCY_MESSAGE, "emergency"
+
+    small_talk = _small_talk(text)
+    if small_talk:
+        return small_talk, "small-talk"
+
+    if not is_health_related(text):  # unrelated: reply without calling Gemini
+        return prompts.OFF_TOPIC_MESSAGE, "off-topic"
 
     results = _retriever.search(text)
     if not _retriever.is_relevant(results):
         return _general_answer(text)
 
     if _client is None:  # no API key: fall back to the best dataset answer
-        return results[0]["answer"] + "\n\n" + prompts.DISCLAIMER, "dataset-fallback"
+        return _dataset_fallback(results)
 
     for attempt in range(MAX_RETRIES):
         try:
@@ -74,7 +101,7 @@ def answer_with_source(message):
                            attempt + 1, MAX_RETRIES, str(e)[:200])
             time.sleep(2 ** attempt)  # 1s, 2s, 4s
 
-    return results[0]["answer"] + "\n\n" + prompts.DISCLAIMER, "dataset-fallback"
+    return _dataset_fallback(results)
 
 
 def get_response(message, history=None):
