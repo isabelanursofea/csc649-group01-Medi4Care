@@ -104,31 +104,67 @@ with gr.Blocks(
         )
 
     # DISCLAIMER
-    gr.HTML(
-        """
-        <div class="disclaimer-content">
+        gr.HTML(
+            """
+            <div class="textbox-disclaimer">
+                General information about common illnesses only, not medical advice.
+            </div>
+            """,
+            elem_id="chat-disclaimer"
+        )
 
-            <div class="disclaimer-text">
+        # PRIVACY REMINDER
+        gr.HTML(
+            """
+            <div class="disclaimer-content">
 
-                <b>DISCLAIMER</b>
+                <div class="disclaimer-text">
 
-                <p>
-                    Medi4Care provides general health information only about common illness.
-                </p>
+                    <b>PRIVACY REMINDER</b>
 
-                <b>PRIVACY REMINDER</b>
+                    <p>
+                        Please do not enter personal information such as
+                        your full name, IC number, phone number or home address.
+                    </p>
 
-                <p>
-                    Please do not enter personal information such as
-                    your full name, IC number, phone number or home address.
-                </p>
+                </div>
 
             </div>
+            """,
+            elem_id="footer-disclaimer"
+        )
 
-        </div>
-        """,
-        elem_id="footer-disclaimer"
+        # INPUT RESPONSIVE
+        demo.load(
+        fn=None,
+        inputs=None,
+        outputs=None,
+        js="""
+        () => {
+            const focusInput = () => {
+                const textarea = document.querySelector('#medi-input textarea');
+                if (textarea && !textarea.disabled) {
+                    textarea.focus();
+                }
+            };
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey && e.target.matches('#medi-input textarea')) {
+                    setTimeout(focusInput, 100);
+                    setTimeout(focusInput, 500);
+                }
+            }, true);
+
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('#medi-input button')) {
+                    setTimeout(focusInput, 100);
+                    setTimeout(focusInput, 500);
+                }
+            }, true);
+        }
+        """
     )
-    
+
+# LAUNCHER
 if __name__ == "__main__":
     demo.launch()
