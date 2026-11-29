@@ -40,7 +40,7 @@ Medi4Care combines a small verified Q&A dataset with generative AI. It first loo
 10. The reply is shown in the chat.
 
 ### Diagrams
-![Architecture diagram](architecture.png)
+![Architecture diagram](architecture-simple.png)
 
 ## 2. Meeting Notes
 This section records the group's meetings, progress, decisions and follow-up actions for the Medi4Care project.
@@ -101,13 +101,23 @@ We split the work by role and tracked it with GitHub Issues and a Project board.
 
 ## 3. Presentation Materials
 - Final presentation slides (PDF)
-- Chatbot demonstration video link
+- Chatbot demonstration video link: https://drive.google.com/drive/u/2/folders/1pcjNxCOS76R_5ia9Hmk8DsqnnZfdQzfU
 
 ## 4. System Screenshots
-System screenshots are included in the [System Testing Report](SYSTEM_TESTING_REPORT.md).
 
 The screenshots demonstrate:
-- The main Medi4Care chat interface.
-- A health answer from the chatbot.
-- An emergency reply with the 999 message.
-- A Malay question answered in Malay.
+
+<img width="1596" height="732" alt="image" src="https://github.com/user-attachments/assets/dc7d8158-66a2-4e96-b040-096276184775" />
+The figure shows the website of the Medi4Care
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/53838516-5b52-4028-8dc6-8c69eeb064a4" />
+The figure shows the main interface of Medi4Care. It includes the welcome message, four suggested questions, the question box, a notice that the chatbot gives general information only and not medical advice, and a privacy reminder.
+
+<img width="1456" height="819" alt="image" src="https://github.com/user-attachments/assets/674204cd-94b6-4f3c-9075-bc6ede8780e7" />
+The figure shows a user asking "What is the common cold?" by clicking a suggested question. Medi4Care replies that the common cold is a mild viral infection of the nose and throat that usually improves on its own. The answer ends with a disclaimer that this is general health information only, not medical advice, and asks the user to consult a healthcare professional.
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/04281a48-51a1-4ff3-ab68-35dacf82f702" />
+The figure shows a user typing that they have chest pain and cannot breathe. Medi4Care replies immediately with the emergency message to call 999, without calling Gemini.
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/119921c5-ac75-4bcf-a1e0-9a9602c400aa" />
+The figure shows a user asking a question in Malay. Medi4Care understands the Malay words and answers in Malay.
