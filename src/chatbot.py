@@ -9,8 +9,9 @@ from google.genai import types
 from src import prompts
 from src.config import GEMINI_API_KEY, MODEL_NAME, TEMPERATURE
 from src.retrieval import Retriever
-from src.text_checks import (is_emergency, is_health_related, needs_general_advice,
-                             resolve_follow_up, translate_malay)
+from src.text_checks import (fix_spelling, is_emergency, is_health_related,
+                             needs_general_advice, resolve_follow_up,
+                             translate_malay)
 
 logger = logging.getLogger(__name__)
 MAX_RETRIES = 2
@@ -54,9 +55,23 @@ def _dataset_fallback(results):
     return "\n\n".join(parts), "dataset-fallback"
 
 
+def _clean(text):
+    """Lower case, without punctuation or extra spaces."""
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", text.lower())).strip()
+
+
+def _empathy(text):
+    """Return a caring reply if the whole message is about how the user feels."""
+    cleaned = _clean(text)
+    for pattern, reply in prompts.EMPATHY:
+        if re.fullmatch(pattern, cleaned):
+            return reply
+    return None
+
+
 def _small_talk(text):
     """Return a friendly reply if the whole message is a greeting, thanks or goodbye."""
-    cleaned = re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", text.lower())).strip()
+    cleaned = _clean(text)
     for pattern, reply in prompts.SMALL_TALK:
         if re.fullmatch(pattern, cleaned):
             return reply
@@ -85,19 +100,24 @@ def _name_introduction(cleaned):
 
 
 def answer_with_source(message, history=None):
-    """Return (reply, source). source: gemini | gemini-general | small-talk | off-topic | gemini-down | dataset-fallback | emergency | no-materials | empty."""
+    """Return (reply, source). source: gemini | gemini-general | small-talk | empathy | off-topic | gemini-down | dataset-fallback | emergency | no-materials | empty."""
     text = (message or "").strip()
     if not text:
         return "Please type a health question.", "empty"
 
-    if is_emergency(text):
+    fixed = fix_spelling(text)  # "i hav a feva" -> "i have a fever"
+    if is_emergency(text) or is_emergency(fixed):
         return prompts.EMERGENCY_MESSAGE, "emergency"
 
-    small_talk = _small_talk(text)
+    small_talk = _small_talk(text) or _small_talk(fixed)
     if small_talk:
         return small_talk, "small-talk"
 
-    question = resolve_follow_up(text, history)  # "relieve it" -> "relieve migraine"
+    empathy = _empathy(fixed)
+    if empathy:
+        return empathy, "empathy"
+
+    question = resolve_follow_up(fixed, history)  # "relieve it" -> "relieve migraine"
     search_text = translate_malay(question)
 
     if not is_health_related(search_text):  # unrelated: reply without calling Gemini
