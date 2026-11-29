@@ -126,19 +126,23 @@ footer {
    MAIN CONTENT
 ========================================== */
 #main-container {
-    position: fixed !important;
-    top: 78px !important;
-    bottom: 12px !important;
-    left: 5% !important;
+    position: relative !important;
     width: 90% !important;
-    max-width: 1350px !important;
-    height: auto !important;
-    margin: 0 !important;
-    padding: 12px 0 8px 0 !important;
+    max-width: 1120px !important;
+    min-height: 0 !important;
+    margin: 82px auto 0 auto !important;
+    padding: 6px 0 10px 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 4px !important;
-    overflow: hidden !important;
+    gap: 8px !important;
+    overflow: visible !important;
+}
+
+#main-container > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
 }
 
 /* ==========================================
@@ -175,32 +179,19 @@ footer {
 }
 
 /* ==========================================
-   CHAT INTERFACE LAYOUT
-   ========================================== */
-#main-container gradio-chatinterface,
-#main-container gradio-chatinterface > div {
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    flex: 1 1 0% !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-    background: transparent !important;
-}
-
-/* ==========================================
    CHATBOT WINDOW
-   ========================================== */
+========================================== */
+#main-container #medi-chatbot,
 #medi-chatbot {
     width: 100% !important;
     max-width: 100% !important;
-    flex: 1 1 auto !important;
-    min-height: 100px !important;
+    height: clamp(240px, 36vh, 320px) !important;
+    min-height: 210px !important;
     margin: 0 !important;
     font-size: 14px !important;
     font-weight: 500 !important;
     background: #ffffff !important;
-    border: 1px solid #f1dadd !important;
+    border: 1.5px solid #f1dadd !important;
     border-radius: 18px !important;
     box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06) !important;
     overflow: hidden !important;
@@ -211,9 +202,11 @@ footer {
 #medi-chatbot .bubble-wrap {
     height: 100% !important;
     min-height: 0 !important;
+    max-height: 100% !important;
     background: #ffffff !important;
     color: #1e293b !important;
     overflow-y: auto !important;
+    scroll-behavior: smooth !important;
 }
 
 #medi-chatbot .placeholder,
@@ -273,22 +266,33 @@ footer {
 
 /* ==========================================
    SUGGESTED QUESTIONS
-   ========================================== */
-#main-container .examples,
-#main-container .examples > div,
-#main-container .examples .gallery {
+========================================== */
+#persistent-examples {
     display: grid !important;
     grid-template-columns: repeat(4, 1fr) !important;
     gap: 10px !important;
     width: 100% !important;
-    margin: 0 auto 10px auto !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     align-items: stretch !important;
+    justify-items: center !important;
 }
 
-#main-container .examples button {
+#persistent-examples > div {
     width: 100% !important;
-    min-height: 45px !important;
-    padding: 10px 12px !important;
+    min-width: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+
+#persistent-examples button {
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 8px 12px !important;
     background: #ffffff !important;
     border: 1px solid #f0dadd !important;
     border-left: 3px solid #a71930 !important;
@@ -296,13 +300,17 @@ footer {
     color: #1e293b !important;
     font-size: 12px !important;
     font-weight: 600 !important;
-    text-align: center !important;
+    display: flex !important;
+    align-items: center !important;
     justify-content: center !important;
+    text-align: center !important;
     line-height: 1.3 !important;
+    white-space: normal !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
     transition: all 0.2s ease !important;
 }
 
-#main-container .examples button:hover {
+#persistent-examples button:hover {
     background: #a71930 !important;
     border-color: #a71930 !important;
     color: #ffffff !important;
@@ -311,49 +319,69 @@ footer {
 
 /* ==========================================
    INPUT AREA
-   ========================================== */
-#main-container gradio-chatinterface .input-container {
+========================================== */
+#medi-input-row {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+#medi-input {
     position: relative !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    justify-content: space-between !important;
-    flex: 0 0 auto !important;
     width: 100% !important;
     min-height: 58px !important;
     height: 58px !important;
-    margin: 6px 0 0 0 !important;
+    margin: 0 !important;
     padding: 6px 8px 6px 15px !important;
     background: #ffffff !important;
-    background-color: #ffffff !important;
-    border: 1px solid #f0dadd !important;
+    border: 1.5px solid #f0dadd !important;
     border-radius: 16px !important;
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
-    overflow: hidden !important;
 }
 
-#medi-input {
-    display: flex !important;
-    flex: 1 1 auto !important;
+#medi-input .input-container {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    align-items: center !important;
     width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+#medi-input > div,
+#medi-input > div > div,
+#medi-input label {
+    display: flex !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #ffffff !important;
-    background-color: #ffffff !important;
+    background: transparent !important;
     border: none !important;
     box-shadow: none !important;
 }
 
 #medi-input textarea {
+    flex: 1 1 100% !important;
     width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     height: 42px !important;
     min-height: 42px !important;
     max-height: 42px !important;
     margin: 0 !important;
     padding: 10px 12px !important;
     background: #f8fafc !important;
-    background-color: #f8fafc !important;
     border: 1px solid #e2e8f0 !important;
     border-radius: 12px !important;
     outline: none !important;
@@ -406,7 +434,7 @@ footer {
 
 /* ==========================================
    DISCLAIMER
-   ========================================== */
+========================================== */
 #chat-disclaimer {
     flex: 0 0 auto !important;
     width: 100% !important;
@@ -430,7 +458,7 @@ footer {
 
 /* ==========================================
    PRIVACY REMINDER
-   ========================================== */
+========================================== */
 #footer-disclaimer {
     flex: 0 0 auto !important;
     width: 100% !important;
@@ -478,16 +506,13 @@ footer {
 
 /* ==========================================
    RESPONSIVE
-   ========================================== */
+========================================== */
 @media screen and (max-width: 900px) {
     #main-container {
-        left: 4% !important;
         width: 92% !important;
     }
 
-    #main-container .examples,
-    #main-container .examples > div,
-    #main-container .examples .gallery {
+    #persistent-examples {
         grid-template-columns: repeat(2, 1fr) !important;
     }
 }
@@ -516,7 +541,13 @@ footer {
         border-radius: 14px !important;
     }
 
-    #main-container gradio-chatinterface .input-container {
+    #main-container #medi-chatbot,
+    #medi-chatbot {
+        height: 270px !important;
+        border-radius: 14px !important;
+    }
+
+    #medi-input {
         min-height: 54px !important;
         height: 54px !important;
         padding: 5px 7px 5px 12px !important;
