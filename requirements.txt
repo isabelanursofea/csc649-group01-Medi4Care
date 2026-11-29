@@ -1,4 +1,4 @@
-   # Starter packages for Medi4Care. Teno and Nicol: add or remove as you build.
+   # Starter packages for Medi4Care.
    pandas
    scikit-learn
    python-dotenv
