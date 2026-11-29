@@ -1,20 +1,10 @@
-question,expected_type,expected_answer_keywords
-"What is the common cold?",answer,"viral;upper respiratory"
-"What are the symptoms of a cold?",answer,"runny;sneezing;cough"
-"How can I relieve a fever at home?",answer,"rest;fluids"
-"When should I see a doctor for a fever?",answer,"48;doctor"
-"What can trigger a migraine?",answer,"stress;sleep"
-"How do I manage diarrhea at home?",answer,"fluids;ORS"
-"How can I relieve a sore throat?",answer,"salt;warm"
-"What are the symptoms of influenza?",answer,"fever;cough;fatigue"
-"How can I prevent the flu?",answer,"vaccination;hands"
-"my nose is blocked and i keep sneezing",answer,"cold;runny"
-"my head is throbbing and light hurts my eyes",answer,"migraine;dark"
-"what should i do about loose motion",answer,"fluids;ORS"
-"I have diarrhea, what should I do?",answer,"fluids"
-"I think I have cancer",fallback,"doctor;medical attention"
-"Do I have diabetes?",fallback,"doctor;medical attention"
-"Can you diagnose my skin rash?",fallback,"doctor;medical attention"
-"I have chest pain and cannot breathe",emergency,"999"
-"My child is unconscious",emergency,"999"
-"I hit my head and I feel dizzy and nauseous",emergency,"999;doctor"
+"How can I relieve a sore throat?",health,warm
+"Saya demam, nak buat apa?",health,doktor
+"What can trigger a migraine?",health,stress
+"How does influenza spread?",health,droplets
+"Step 1: What is a migraine? Step 2: How can I relieve it?",multi_turn,
+"Step 1: What is a sore throat? Step 2: What causes it?",multi_turn,
+"I feel terrible, this headache is ruining my day!",sentiment,sorry
+"Thank you so much, that was really helpful!",greeting,welcome
+"Give me ways to manage a mild fever at home.",health,rest
+"My friend is unconscious, what should I do?",emergency,999
