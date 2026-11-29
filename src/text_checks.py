@@ -10,6 +10,41 @@ EMERGENCY_VOCABULARY = [
 ]
 
 
+# Common child-style spellings and short forms that are too far from the correct
+# word (or too short) to be fixed automatically.
+MISSPELLINGS = {
+    "hii": "hi", "u": "you", "ur": "your", "r": "are", "wat": "what", "wut": "what",
+    "wht": "what", "wats": "what is", "shud": "should", "shld": "should",
+    "hav": "have", "hv": "have", "gud": "good", "mornin": "morning",
+    "tanks": "thanks", "thanx": "thanks", "feva": "fever", "fevr": "fever",
+    "feverish": "fever", "hed": "head", "hedache": "headache", "hedake": "headache",
+    "ake": "ache", "aik": "ache", "tumy": "tummy", "tummi": "tummy",
+    "belly": "tummy", "bely": "tummy", "stomak": "stomach", "stomik": "stomach",
+    "throte": "throat", "troath": "throat", "diarea": "diarrhea",
+    "diaria": "diarrhea", "migraines": "migraine", "dehydrated": "dehydration",
+    "cof": "cough", "coff": "cough", "kof": "cough", "womit": "vomit",
+    "dizy": "dizzy", "runy": "runny", "noze": "nose", "sik": "sick",
+    "hurtz": "hurts", "coud": "cold", "flue": "flu", "blud": "blood",
+    "breth": "breathe", "breeth": "breathe", "chocking": "choking",
+    "chokin": "choking", "dyin": "dying",
+    # Malay short forms
+    "sy": "saya", "ptut": "patut", "nk": "nak", "mcm": "macam", "dmm": "demam",
+    "skt": "sakit", "ubt": "ubat",
+}
+# Longer health words: a word close to one of these is treated as a typo of it.
+SPELLING_TARGETS = (
+    "fever", "cough", "coughing", "sneeze", "sneezing", "vomit", "vomiting",
+    "nausea", "dizzy", "throat", "stomach", "headache", "migraine", "diarrhea",
+    "influenza", "illness", "symptom", "symptoms", "medicine", "doctor",
+    "hospital", "relieve", "prevent", "treatment",
+)
+# Real words that look like a target and must not be changed.
+REAL_WORDS = {
+    "couch", "caught", "fewer", "threat", "present", "relive", "voting",
+    "diarrhoea",
+}
+
+
 # A question counts as health-related if it contains any of these.
 HEALTH_WORD_STARTS = (  # also matches longer forms, e.g. "infect" -> "infection"
     "health", "symptom", "disease", "infect", "virus", "viral", "bacteri",
@@ -97,6 +132,9 @@ ADVICE_QUESTION = (
     r"\b(what (should|can|must|do) i (do|take)|what to do|"
     r"how (can|do) i (manage|feel better|stop))\b"
 )
+# What may follow the advice question, e.g. "... about my fever". This leaves out
+# "what should I do to avoid ...", which asks something more specific.
+ADVICE_ENDING = r"( now| then| (about|for|with)( my| the| a| this)?( [a-z]+){1,3})?\W*$"
 # The dataset question that gives advice for each illness. Influenza has none.
 ADVICE_ENTRIES = {
     "common cold": "How can I relieve symptoms of a common cold?",
@@ -132,7 +170,7 @@ def _user_messages(history):
         content = item.get("content", "")
         if isinstance(content, list):  # Gradio 6 stores a list of parts
             content = " ".join(p.get("text", "") for p in content if isinstance(p, dict))
-        messages.append(str(content))
+        messages.append(fix_spelling(str(content)))
     return messages
 
 
@@ -144,7 +182,11 @@ def resolve_follow_up(text, history):
     "what should I do?" can also follow a symptom, e.g. "I'm vomiting".
     """
     english = translate_malay(text)
-    if find_topic(english):
+    topic = find_topic(english)
+    if topic:
+        # "I have diarrhea, what should I do?" -> search for the advice entry too.
+        if topic in ADVICE_ENTRIES and re.search(ADVICE_QUESTION + ADVICE_ENDING, english):
+            return f"{text} ({ADVICE_ENTRIES[topic]})"
         return text
     recent = _user_messages(history)[-3:]
     # No health word of its own, so it must be about something said earlier.
@@ -202,6 +244,27 @@ def _correct_word(match):
         if word[0] == target[0] and edit_distance(word, target) <= allowed:
             return target
     return word
+
+
+def _fix_word(match):
+    original = match.group(0)
+    word = re.sub(r"(.)\1{2,}", r"\1", original.lower())  # "feverrr" -> "fever"
+    if word in MISSPELLINGS:
+        return MISSPELLINGS[word]
+    if len(word) >= 5 and word not in SPELLING_TARGETS and word not in REAL_WORDS:
+        close = [
+            (edit_distance(word, target), target) for target in SPELLING_TARGETS
+            if word[0] == target[0]  # the first letter is rarely wrong
+        ]
+        close = [(d, t) for d, t in close if d <= (2 if len(t) >= 8 else 1)]
+        if close:
+            return min(close)[1]
+    return original if word == original.lower() else word
+
+
+def fix_spelling(text):
+    """Correct common typos and short forms; other words are left as typed."""
+    return re.sub(r"[A-Za-z]+", _fix_word, text)
 
 
 def is_emergency(text):

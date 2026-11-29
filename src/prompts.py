@@ -158,6 +158,47 @@ SMALL_TALK = [
     ),
 ]
 
+# Basic feelings, matched only when the WHOLE message is about the feeling, so
+# "I feel terrible, my head hurts" still gets a health answer.
+FEELING = (
+    r"(i am|im|i feel|i am feeling|im feeling|feeling)"
+    r"( so| very| really| a bit| kind of)? "
+)
+FEELING_ENDING = r"( today| now| lately)?"
+EMPATHY = [
+    (
+        r"(" + FEELING + r"(sad|lonely|upset|unhappy|down|depressed|stressed|angry)|"
+        r"(i (have|had|am having)|im having) (a )?(really |very |so )?"
+        r"(bad|terrible|hard|tough|rough|horrible|sad) (day|week)|"
+        r"(today|my day) (is|was) (really |very |so )?(bad|terrible|hard|horrible|sad)|"
+        r"(i am|im) not (ok|okay|fine)|"
+        r"(saya|aku) (rasa )?(sedih|stress|tertekan))" + FEELING_ENDING,
+        "I'm sorry you're having a tough time. It's okay to feel this way. Talking "
+        "to someone you trust, such as family, a friend or a counsellor, can help. "
+        "If you also feel unwell, tell me your symptoms.",
+    ),
+    (
+        r"(" + FEELING + r"(scared|afraid|worried|anxious|nervous)|"
+        r"(saya|aku) (rasa )?(takut|risau))" + FEELING_ENDING,
+        "It's understandable to feel worried. You could talk to someone you trust "
+        "or a healthcare professional. If it's about your health, tell me your "
+        "symptoms and I'll share general information.",
+    ),
+    (
+        r"(" + FEELING + r"(tired|exhausted|sleepy)|"
+        r"(saya|aku) (rasa )?(penat|letih))" + FEELING_ENDING,
+        "Sorry you're feeling tired. Try to rest and drink enough water. If the "
+        "tiredness continues or you have other symptoms, please see a doctor.",
+    ),
+    (
+        r"(" + FEELING + r"(sick|unwell|ill|bad|terrible|not well|not good)|"
+        r"i (dont|do not) feel (well|good)|(i am|im) not feeling (well|good)|"
+        r"(saya|aku) (rasa )?(tak|tidak) sihat)" + FEELING_ENDING,
+        "I'm sorry you're not feeling well. What symptoms do you have, such as "
+        "fever, cough, headache or stomach ache?",
+    ),
+]
+
 DATASET_FALLBACK_NOTICE = (
     "The AI service is temporarily unavailable, so here is the closest answer "
     "from our verified information:"
