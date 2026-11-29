@@ -9,7 +9,8 @@ from google.genai import types
 from src import prompts
 from src.config import GEMINI_API_KEY, MODEL_NAME, TEMPERATURE
 from src.retrieval import Retriever
-from src.text_checks import is_emergency, is_health_related
+from src.text_checks import (is_emergency, is_health_related, resolve_follow_up,
+                             translate_malay)
 
 logger = logging.getLogger(__name__)
 MAX_RETRIES = 2
@@ -62,7 +63,7 @@ def _small_talk(text):
     return None
 
 
-def answer_with_source(message):
+def answer_with_source(message, history=None):
     """Return (reply, source). source: gemini | gemini-general | small-talk | off-topic | gemini-down | dataset-fallback | emergency | no-materials | empty."""
     text = (message or "").strip()
     if not text:
@@ -75,12 +76,15 @@ def answer_with_source(message):
     if small_talk:
         return small_talk, "small-talk"
 
-    if not is_health_related(text):  # unrelated: reply without calling Gemini
+    question = resolve_follow_up(text, history)  # "relieve it" -> "relieve migraine"
+    search_text = translate_malay(question)
+
+    if not is_health_related(search_text):  # unrelated: reply without calling Gemini
         return prompts.OFF_TOPIC_MESSAGE, "off-topic"
 
-    results = _retriever.search(text)
+    results = _retriever.search(search_text)
     if not _retriever.is_relevant(results):
-        return _general_answer(text)
+        return _general_answer(question)
 
     if _client is None:  # no API key: fall back to the best dataset answer
         return _dataset_fallback(results)
@@ -89,7 +93,7 @@ def answer_with_source(message):
         try:
             reply = _client.models.generate_content(
                 model=MODEL_NAME,
-                contents=prompts.build_user_prompt(text, results),
+                contents=prompts.build_user_prompt(question, results),
                 config=types.GenerateContentConfig(
                     system_instruction=prompts.SYSTEM_PROMPT,
                     temperature=TEMPERATURE,
@@ -106,14 +110,17 @@ def answer_with_source(message):
 
 def get_response(message, history=None):
     """Used by the frontend: returns only the reply text."""
-    return answer_with_source(message)[0]
+    return answer_with_source(message, history)[0]
 
 
 if __name__ == "__main__":  # quick manual test: python -m src.chatbot
     logging.basicConfig(level=logging.WARNING)
+    chat_history = []
     while True:
         q = input("You: ")
         if q.lower() in {"quit", "exit"}:
             break
-        reply, source = answer_with_source(q)
+        reply, source = answer_with_source(q, chat_history)
+        chat_history += [{"role": "user", "content": q},
+                         {"role": "assistant", "content": reply}]
         print(f"Bot [{source}]:", reply, "\n")

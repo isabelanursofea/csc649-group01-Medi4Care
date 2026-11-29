@@ -47,6 +47,95 @@ def is_health_related(text):
     return any(w in HEALTH_WORDS or w.startswith(HEALTH_WORD_STARTS) for w in words)
 
 
+# Common Malay health words, swapped for English so the local checks and the
+# dataset search understand them. Longer phrases come first.
+MALAY_TERMS = [
+    (r"sakit tekak", "sore throat"),
+    (r"sakit kepala", "headache"),
+    (r"sakit perut", "stomach ache"),
+    (r"cirit[ -]?birit", "diarrhea"),
+    (r"hidung tersumbat", "blocked nose"),
+    (r"nak buat apa|apa perlu (saya )?buat|macam ?mana nak (rawat|ubati|hilangkan)",
+     "how can i manage"),
+    (r"apa itu", "what is"),
+    (r"demam", "fever"),
+    (r"batuk", "cough"),
+    (r"sele?sema", "common cold"),
+    (r"migrain", "migraine"),
+    (r"muntah", "vomit"),
+    (r"loya", "nausea"),
+    (r"pening", "dizzy"),
+    (r"bersin", "sneeze"),
+    (r"punca", "causes"),
+    (r"simptom|gejala", "symptoms"),
+    (r"cegah", "prevent"),
+    (r"doktor", "doctor"),
+    (r"ubat", "medicine"),
+    (r"sakit", "pain"),
+]
+
+# Illnesses the chatbot covers, used to understand follow-up questions.
+TOPICS = [
+    (r"migraines?", "migraine"),
+    (r"sore throat", "sore throat"),
+    (r"fever", "fever"),
+    (r"influenza|flu", "influenza"),
+    (r"common cold|cold", "common cold"),
+    (r"diarrhea|diarrhoea|stomach ?ache|loose motion", "diarrhea"),
+]
+FOLLOW_UP_WORDS = (
+    r"\b(relieve|causes?|caused|symptoms?|treat|treatment|prevent|manage|spread|"
+    r"last|doctor|medicine|cure|avoid|triggers?|serious|contagious)\b"
+)
+
+
+def translate_malay(text):
+    """Replace known Malay health words with English ones."""
+    result = text.lower()
+    for pattern, english in MALAY_TERMS:
+        result = re.sub(rf"\b(?:{pattern})\b", english, result)
+    return result
+
+
+def find_topic(text):
+    """Return the first covered illness mentioned in the text, or None."""
+    for pattern, topic in TOPICS:
+        if re.search(rf"\b(?:{pattern})\b", text.lower()):
+            return topic
+    return None
+
+
+def _user_messages(history):
+    """The user's earlier messages from Gradio's history, oldest first."""
+    messages = []
+    for item in history or []:
+        if not isinstance(item, dict) or item.get("role") != "user":
+            continue
+        content = item.get("content", "")
+        if isinstance(content, list):  # Gradio 6 stores a list of parts
+            content = " ".join(p.get("text", "") for p in content if isinstance(p, dict))
+        messages.append(str(content))
+    return messages
+
+
+def resolve_follow_up(text, history):
+    """Turn "How can I relieve it?" into a question that names the illness.
+
+    Only applies when the question names no illness, looks like a follow-up,
+    and one of the last three user messages mentioned an illness.
+    """
+    english = translate_malay(text)
+    if find_topic(english) or not re.search(FOLLOW_UP_WORDS, english):
+        return text
+    for earlier in reversed(_user_messages(history)[-3:]):
+        topic = find_topic(translate_malay(earlier))
+        if topic:
+            rewritten, count = re.subn(r"\b(it|its|this|that|them)\b", topic, text,
+                                       count=1, flags=re.IGNORECASE)
+            return rewritten if count else f"{text} ({topic})"
+    return text
+
+
 def edit_distance(a, b):
     """Number of typos between two words (insert, delete, replace or swap)."""
     rows = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
