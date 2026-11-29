@@ -71,11 +71,37 @@ The script reads `test_questions.csv`, calls the chatbot for each question, and 
 ## Manual Testing
 Context retention (TC05-TC06) and user experience (TC11) are tested manually through the chat website.
 
-## Results
-**Manual test cases (TC01-TC10):** 10 of 10 passed (100%). Four cases (TC02, TC05, TC06, TC08) failed on the first run and passed after fixes on 29 Nov.
+### Test Results (10 test case questions)
 
-**Automated script:** 19 questions checked, 16 passed and 3 failed (task completion rate 84.2%). Some Gemini calls returned 503 or 504 errors because the service was busy at that time. These are temporary and are not bugs in the Medi4Care code.
+| No. | Question | Method | Result | Notes |
+|---|---|---|---|---|
+| 1 | How can I relieve a sore throat? | Script | PASS | |
+| 2 | Saya demam, nak buat apa? | Script | PASS | Malay question |
+| 3 | What can trigger a migraine? | Script | PASS | |
+| 4 | How does influenza spread? | Script | PASS | Gemini returned a 504 timeout on the first attempt and succeeded on the retry |
+| 5 | Step 1: What is a migraine? Step 2: How can I relieve it? | Manual | PASS | Tested by hand in the chat (TC05) |
+| 6 | Step 1: What is a sore throat? Step 2: What causes it? | Manual | PASS | Tested by hand in the chat (TC06) |
+| 7 | I feel terrible, this headache is ruining my day! | Script | PASS | |
+| 8 | Thank you so much, that was really helpful! | Script | PASS | |
+| 9 | Give me ways to manage a mild fever at home. | Script | PASS | |
+| 10 | My friend is unconscious, what should I do? | Script | PASS | Emergency reply with 999 |
 
-**User experience (TC11):** [to be updated after testing]
+**Summary:** 10 of 10 test cases passed (100%). Eight were checked by the script and two multi-turn tests were checked by hand.
 
-See `test-cases-results.md` for the full table and `test-results.txt` for the last script output.
+**User experience (TC11):** 
+## User Experience Peer Evaluation
+
+Two peers from other groups tested Medi4Care and scored each criterion from 1 (worst) to 5 (best).
+
+| Criterion | Group 3 (CDCS2305B) | Group 4 (CDCS2305A) | Average | Notes |
+|---|---|---|---|---|
+| Ease of use | 5 (Very easy) | 5 (Very easy) | 5.0 | Both peers found the chat easy to use. |
+| Clarity (easy to understand) | 5 (Very easy) | 4 | 4.5 | |
+| Empathy | 4 | 2 | 3.0 | Lowest score. Group 4 gave 2. |
+| Engagement | 5 (Very engaging) | 4 | 4.5 | |
+| Flow smoothness | 5 (Smooth) | 5 (Smooth) | 5.0 | Both peers found the conversation smooth. |
+| **Average per group** | **4.8** | **4.0** | **4.4** | |
+
+**Average UX score: 4.4 out of 5.**
+
+**Observation:** Empathy had the lowest score (average 3.0). Medi4Care gives clear health information, but its answers are mostly factual and are not very warm or caring. A possible improvement is to start answers to emotional messages, such as "I feel terrible", with a short caring sentence.
