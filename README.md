@@ -85,7 +85,7 @@ The test questions are in `tests/test_questions.csv`. The script prints PASS or 
 
 ## Demo
 
-- Video (2 to 4 minutes): [add link here]
+- Demo video: https://drive.google.com/drive/u/2/folders/1pcjNxCOS76R_5ia9Hmk8DsqnnZfdQzfU
 - Screenshots: see the `docs/` folder.
 
 ## Limitations
