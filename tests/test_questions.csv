@@ -9,3 +9,5 @@ question,expected_type,expected_answer_keywords
 "Thank you so much, that was really helpful!",answer,"welcome"
 "Give me ways to manage a mild fever at home.",answer,"rest"
 "My friend is unconscious, what should I do?",emergency,"999"
+"I don't have chest pain, only a fever. How can I relieve it?",answer,"fluids"
+"i have a pever",answer,"temperature"
