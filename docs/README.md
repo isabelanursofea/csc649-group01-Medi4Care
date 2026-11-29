@@ -100,7 +100,7 @@ This section records the group's meetings, progress, decisions and follow-up act
 We split the work by role and tracked it with GitHub Issues and a Project board. Each change was made on its own feature branch and merged through a pull request. A teammate reviewed every pull request, and we asked for changes when something was wrong, for example in the README. We discussed progress on Google Meet, WhatsApp and Discord.
 
 ## 3. Presentation Materials
-- Final presentation slides (PDF)
+- Presentation Slides: https://drive.google.com/drive/u/2/folders/1pcjNxCOS76R_5ia9Hmk8DsqnnZfdQzfU
 - Chatbot demonstration video link: https://drive.google.com/drive/u/2/folders/1pcjNxCOS76R_5ia9Hmk8DsqnnZfdQzfU
 
 ## 4. System Screenshots
