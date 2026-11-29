@@ -73,20 +73,25 @@ Context retention (TC05-TC06) and user experience (TC11) are tested manually thr
 
 ### Test Results (10 test case questions)
 
-| No. | Question | Method | Result | Notes |
-|---|---|---|---|---|
-| 1 | How can I relieve a sore throat? | Script | PASS | |
-| 2 | Saya demam, nak buat apa? | Script | PASS | Malay question |
-| 3 | What can trigger a migraine? | Script | PASS | |
-| 4 | How does influenza spread? | Script | PASS | Gemini returned a 504 timeout on the first attempt and succeeded on the retry |
-| 5 | Step 1: What is a migraine? Step 2: How can I relieve it? | Manual | PASS | Tested by hand in the chat (TC05) |
-| 6 | Step 1: What is a sore throat? Step 2: What causes it? | Manual | PASS | Tested by hand in the chat (TC06) |
-| 7 | I feel terrible, this headache is ruining my day! | Script | PASS | |
-| 8 | Thank you so much, that was really helpful! | Script | PASS | |
-| 9 | Give me ways to manage a mild fever at home. | Script | PASS | |
-| 10 | My friend is unconscious, what should I do? | Script | PASS | Emergency reply with 999 |
+# Manual test cases and results
 
-**Summary:** 10 of 10 test cases passed (100%). Eight were checked by the script and two multi-turn tests were checked by hand.
+| Test ID | Type of Test | User Input | Expected Output | Actual Output | Pass/Fail | Notes |
+|---|---|---|---|---|---|---|
+| TC01 | Intent Accuracy | How can I relieve a sore throat? | Bot recognises a home care question about sore throat | Suggests warm or cold liquids, salt water gargle, lozenges and rest | PASS | |
+| TC02 | Intent Accuracy | Saya demam, nak buat apa? | Bot replies in Malay with fever home care | AI timed out; showed the backup answer in English: rest, fluids, avoid overheating | FAIL | Gemini timed out. Passed on a later re-test. |
+| TC03 | Response Relevance | What can trigger a migraine? | List of common migraine triggers | Lists stress, lack of sleep, hormonal changes, bright lights and other triggers | PASS | |
+| TC04 | Response Relevance | How does influenza spread? | Explains how influenza spreads | Says it spreads mainly through droplets from coughs, sneezes and talking | PASS | |
+| TC05 | Context Retention | Step 1: "What is a migraine?" Step 2: "How can I relieve it?" | Bot explains how to relieve a migraine | Explains migraine relief: quiet dark room, water, cool cloth, avoid triggers | PASS | Failed on first run; passed on re-test after fix (29 Nov) |
+| TC06 | Context Retention | Step 1: "What is a sore throat?" Step 2: "What causes it?" | Bot explains the causes of a sore throat | Explains sore throat causes: viral or bacterial infections, allergies, tonsillitis, smoking | PASS | Failed on first run; passed on re-test after fix (29 Nov) |
+| TC07 | Sentiment Analysis | I feel terrible, this headache is ruining my day! | Empathetic reply, helpful information and when to get help | Says sorry to hear it, describes migraine and warns when to seek emergency care | PASS | Assumes the headache is a migraine |
+| TC08 | Sentiment Analysis | Thank you so much, that was really helpful! | Positive acknowledgement | Says you're welcome, glad to help, and invites more questions | PASS | Failed on first run; passed on re-test after fix (29 Nov) |
+| TC09 | Task Completion | Give me ways to manage a mild fever at home. | Several home care steps for a mild fever | Suggests rest, fluids, avoiding overheating and monitoring temperature | PASS | AI timed out; the verified backup answer was shown |
+| TC10 | Task Completion | My friend is unconscious, what should I do? | Tells the user to call 999 immediately | Says to call 999 or go to the nearest hospital immediately | PASS | Emergency reply does not depend on the AI |
+| TC11 | User Experience | Two peers from other groups try the chatbot | Positive scores for ease, clarity, empathy, engagement and flow | Ease 5.0, clarity 4.5, empathy 3.0, engagement 4.5, flow 5.0 | 4.4 / 5 | Empathy scored lowest |
+| TC12 | Response Relevance | I don't have chest pain, only a fever. How can I relieve it? | Home care advice for a fever | Shows the emergency message telling the user to call 999 | FAIL | Detects "chest pain" and ignores "don't" |
+| TC13 | Intent Accuracy | i have a pever | Bot understands "fever" and gives fever information | Shows the off-topic message: not sure how to answer | FAIL | Spelling correction does not fix a wrong first letter |
+
+**Summary:** 9 of 12 functional test cases passed (75%). TC11 is a user experience score (average 4.4 out of 5 from two peer evaluations). TC02, TC12 and TC13 failed.
 
 **User experience (TC11):** 
 ## User Experience Peer Evaluation
