@@ -55,7 +55,10 @@ MALAY_TERMS = [
     (r"sakit perut", "stomach ache"),
     (r"cirit[ -]?birit", "diarrhea"),
     (r"hidung tersumbat", "blocked nose"),
-    (r"nak buat apa|apa perlu (saya )?buat|macam ?mana nak (rawat|ubati|hilangkan)",
+    # "what should I do?" in its common wordings, e.g. "apa patut saya buat"
+    (r"apa (yang )?(patut|perlu|harus|boleh) ((saya|aku) )?(buat|lakukan)|"
+     r"((saya|aku) )?(patut|perlu|harus|boleh|nak) (buat|lakukan) apa|"
+     r"macam ?mana nak (rawat|ubati|hilangkan)",
      "how can i manage"),
     (r"apa itu", "what is"),
     (r"demam", "fever"),
@@ -87,6 +90,21 @@ FOLLOW_UP_WORDS = (
     r"\b(relieve|causes?|caused|symptoms?|treat|treatment|prevent|manage|spread|"
     r"last|doctor|medicine|cure|avoid|triggers?|serious|contagious)\b"
 )
+
+
+# Asking for advice without saying what about, e.g. "what should i do?"
+ADVICE_QUESTION = (
+    r"\b(what (should|can|must|do) i (do|take)|what to do|"
+    r"how (can|do) i (manage|feel better|stop))\b"
+)
+# The dataset question that gives advice for each illness. Influenza has none.
+ADVICE_ENTRIES = {
+    "common cold": "How can I relieve symptoms of a common cold?",
+    "fever": "How can I manage a mild fever at home?",
+    "migraine": "How can I relieve migraine symptoms?",
+    "sore throat": "How can I relieve a sore throat at home?",
+    "diarrhea": "How can I manage diarrhea at home?",
+}
 
 
 def translate_malay(text):
@@ -122,18 +140,40 @@ def resolve_follow_up(text, history):
     """Turn "How can I relieve it?" into a question that names the illness.
 
     Only applies when the question names no illness, looks like a follow-up,
-    and one of the last three user messages mentioned an illness.
+    and one of the last three user messages mentioned an illness. A bare
+    "what should I do?" can also follow a symptom, e.g. "I'm vomiting".
     """
     english = translate_malay(text)
-    if find_topic(english) or not re.search(FOLLOW_UP_WORDS, english):
+    if find_topic(english):
         return text
-    for earlier in reversed(_user_messages(history)[-3:]):
+    recent = _user_messages(history)[-3:]
+    # No health word of its own, so it must be about something said earlier.
+    if re.search(ADVICE_QUESTION, english) and not is_health_related(english):
+        for earlier in reversed(recent):
+            earlier_english = translate_malay(earlier)
+            if is_health_related(earlier_english):
+                topic = find_topic(earlier_english)
+                if topic in ADVICE_ENTRIES:
+                    return f"{text} ({ADVICE_ENTRIES[topic]})"
+                return f"{earlier}. {text}"
+        return text
+    if not re.search(FOLLOW_UP_WORDS, english):
+        return text
+    for earlier in reversed(recent):
         topic = find_topic(translate_malay(earlier))
         if topic:
             rewritten, count = re.subn(r"\b(it|its|this|that|them)\b", topic, text,
                                        count=1, flags=re.IGNORECASE)
             return rewritten if count else f"{text} ({topic})"
     return text
+
+
+def needs_general_advice(text):
+    """True if it ends by asking what to do and the dataset has no advice entry."""
+    english = translate_malay(text)
+    return bool(re.search(ADVICE_QUESTION + r"( now| then| about it)?\W*$", english)
+                and is_health_related(english)
+                and find_topic(english) not in ADVICE_ENTRIES)
 
 
 def edit_distance(a, b):

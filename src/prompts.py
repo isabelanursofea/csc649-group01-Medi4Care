@@ -32,10 +32,30 @@ EMERGENCY_KEYWORDS = [
     "blow to the head", "passed out", "fainted", "heart attack",
     "not breathing", "poisoned", "swallowed poison",
     "cant breathe", "can't breath", "cant breath", "cannot breath",
+    # Phrases are matched anywhere in the message, so avoid short common words.
+    "i'm dying", "im dying", "i am dying", "feel like dying", "choking",
+    "suffocating", "throat is closing", "throat closing", "anaphyla",
+    "unresponsive", "not responding", "collapsed", "convulsion",
+    "heavy bleeding", "bleeding heavily", "won't stop bleeding",
+    "wont stop bleeding", "nearly drowned", "is drowning", "electric shock",
+    "electrocuted", "severe burn", "car accident", "snake bite",
+    "bitten by a snake", "drank bleach", "need an ambulance",
+    "call an ambulance", "kill myself", "want to die", "wanna die",
+    "end my life", "harm myself", "want to hurt myself",
     # Malay
     "pengsan", "tak sedarkan diri", "tidak sedarkan diri", "sakit dada",
     "susah bernafas", "sesak nafas", "tak bernafas", "tidak bernafas",
     "sawan", "keracunan",
+    "nak mati", "hampir mati", "tercekik", "tersedak", "mati lemas",
+    "hampir lemas", "tak boleh bernafas", "tidak boleh bernafas",
+    "tak boleh nafas", "susah nak bernafas", "susah nafas", "sukar bernafas",
+    "serangan jantung", "angin ahmar", "kena strok",
+    "pendarahan teruk", "berdarah banyak", "darah tak berhenti",
+    "darah tidak berhenti", "muntah darah", "batuk darah", "bunuh diri",
+    "kemalangan jalan raya", "renjatan elektrik", "kejutan elektrik",
+    "melecur teruk", "patuk ular", "dipatuk ular", "minum racun",
+    "makan racun", "terminum racun", "termakan racun", "panggil ambulans",
+    "perlukan ambulans",
 ]
 
 SYSTEM_PROMPT = """You are Medi4Care, a healthcare information assistant.
@@ -101,6 +121,17 @@ GREETINGS = [
     (r"selamat pagi", "Selamat pagi!"),
     (r"selamat petang", "Selamat petang!"),
 ]
+
+# A user introducing themselves, e.g. "Hi, my name is Isabela". Matched against
+# the whole message, with an optional greeting in front.
+NAME_INTRO = (
+    r"(?:(?P<greeting>[a-z ]+?) )?"
+    r"(?:my name(?: is|s)?|nama saya(?: ialah| adalah)?) "
+    r"(?P<name>[a-z]+(?: [a-z]+){0,3})"
+)
+# If the "name" contains one of these, the message is a sentence, not just a name.
+NOT_NAME_WORDS = {"i", "saya", "and", "dan", "not", "what", "how", "can", "is", "have"}
+NAME_REPLY = "{greeting}, {name}! It's lovely to meet you. " + INTRODUCTION
 
 SMALL_TALK = [
     (pattern + GREETING_ENDING, f"{greeting} {INTRODUCTION}")
