@@ -9,8 +9,8 @@ from google.genai import types
 from src import prompts
 from src.config import GEMINI_API_KEY, MODEL_NAME, TEMPERATURE
 from src.retrieval import Retriever
-from src.text_checks import (is_emergency, is_health_related, resolve_follow_up,
-                             translate_malay)
+from src.text_checks import (is_emergency, is_health_related, needs_general_advice,
+                             resolve_follow_up, translate_malay)
 
 logger = logging.getLogger(__name__)
 MAX_RETRIES = 2
@@ -60,7 +60,28 @@ def _small_talk(text):
     for pattern, reply in prompts.SMALL_TALK:
         if re.fullmatch(pattern, cleaned):
             return reply
-    return None
+    return _name_introduction(cleaned)
+
+
+def _name_introduction(cleaned):
+    """Greet the user by name if the message only introduces them."""
+    match = re.fullmatch(prompts.NAME_INTRO, cleaned)
+    if not match:
+        return None
+    name = match["name"]
+    if (prompts.NOT_NAME_WORDS.intersection(name.split())
+            or is_health_related(translate_malay(name))):
+        return None  # e.g. "my name is Isa and I have a fever"
+    greeting = "Hello!"
+    if match["greeting"]:  # answer with the matching greeting
+        greeting = next(
+            (reply for pattern, reply in prompts.GREETINGS
+             if re.fullmatch(pattern + prompts.GREETING_ENDING, match["greeting"])),
+            None,
+        )
+        if greeting is None:
+            return None
+    return prompts.NAME_REPLY.format(greeting=greeting.rstrip("!"), name=name.title())
 
 
 def answer_with_source(message, history=None):
@@ -83,7 +104,7 @@ def answer_with_source(message, history=None):
         return prompts.OFF_TOPIC_MESSAGE, "off-topic"
 
     results = _retriever.search(search_text)
-    if not _retriever.is_relevant(results):
+    if needs_general_advice(question) or not _retriever.is_relevant(results):
         return _general_answer(question)
 
     if _client is None:  # no API key: fall back to the best dataset answer
