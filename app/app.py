@@ -20,12 +20,21 @@ LOADING_HTML = (
 def chat_wrapper(message, history):
     user_text = message.get("text", "") if isinstance(message, dict) else str(message)
 
+    user_text = user_text.strip()
+
     if not user_text:
-        yield "Please enter your question."
+        yield "", history
         return
 
-    yield LOADING_HTML
-    yield get_response(user_text, history)
+    history = history + [
+        {"role": "user", "content": user_text},
+        {"role": "assistant", "content": LOADING_HTML}
+    ]
+    yield "", history
+
+    reply = get_response(user_text, history[:-2])
+    history[-1] = {"role": "assistant", "content": reply}
+    yield "", history
 
 #CSS
 css_file_path = os.path.join(
@@ -83,37 +92,31 @@ with gr.Blocks(
         )
 
         # CHAT INTERFACE
-        gr.ChatInterface(
-            fn=chat_wrapper,
+        chatbot = gr.Chatbot(
+            height=320,
+            show_label=False,
+            elem_id="medi-chatbot",
+            placeholder="Hello! How can we help you today?"
+        )
 
-            chatbot=gr.Chatbot(
-                height=400,
-                show_label=False,
-                elem_id="medi-chatbot",
-                placeholder="Hello! How can we help you today?"
-            ),
+        # EXAMPLE QUESTION
+        with gr.Row(elem_id="persistent-examples"):
+            ex1 = gr.Button("What is the common cold?")
+            ex2 = gr.Button("What are the common symptoms of a cold?")
+            ex3 = gr.Button("How does the common cold spread?")
+            ex4 = gr.Button("What are the effective treatments for a cold?")
 
-            textbox=gr.Textbox(
+        # INPUT TEXTBOX
+        with gr.Row(elem_id="medi-input-row"):
+            textbox = gr.Textbox(
                 placeholder="Ask a question",
                 value="",
                 lines=1,
+                show_label=False,
                 elem_id="medi-input",
-
-                submit_btn="➤"
-            ),
-
-            examples=[
-                "What is the common cold?",
-                "What are the common symptoms of a cold?",
-                "How does the common cold spread?",
-                "What are the effective treatments for a cold?"
-            ],
-
-            cache_examples=False,
-
-            # hide the default "processing | 1.9/0.9s" timer
-            show_progress="hidden"
-        )
+                submit_btn="➤",
+                container=False
+            )
 
     # DISCLAIMER
         gr.HTML(
@@ -129,24 +132,44 @@ with gr.Blocks(
         gr.HTML(
             """
             <div class="disclaimer-content">
-
                 <div class="disclaimer-text">
-
                     <b>PRIVACY REMINDER</b>
-
                     <p>
                         Please do not enter personal information such as
                         your full name, IC number, phone number or home address.
                     </p>
-
                 </div>
-
             </div>
             """,
             elem_id="footer-disclaimer"
         )
 
         # INPUT RESPONSIVE
+        textbox.submit(
+            fn=chat_wrapper,
+            inputs=[textbox, chatbot],
+            outputs=[textbox, chatbot],
+            show_progress="hidden"
+        )
+
+        for btn, question in [
+            (ex1, "What is the common cold?"),
+            (ex2, "What are the common symptoms of a cold?"),
+            (ex3, "How does the common cold spread?"),
+            (ex4, "What are the effective treatments for a cold?")
+        ]:
+            btn.click(
+                fn=lambda q=question: q,
+                inputs=None,
+                outputs=textbox,
+                show_progress="hidden"
+            ).then(
+                fn=chat_wrapper,
+                inputs=[textbox, chatbot],
+                outputs=[textbox, chatbot],
+                show_progress="hidden"
+            )
+        
         demo.load(
         fn=None,
         inputs=None,
