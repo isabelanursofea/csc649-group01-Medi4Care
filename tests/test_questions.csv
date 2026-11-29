@@ -1,10 +1,11 @@
-"How can I relieve a sore throat?",health,warm
-"Saya demam, nak buat apa?",health,doktor
-"What can trigger a migraine?",health,stress
-"How does influenza spread?",health,droplets
-"Step 1: What is a migraine? Step 2: How can I relieve it?",multi_turn,
-"Step 1: What is a sore throat? Step 2: What causes it?",multi_turn,
-"I feel terrible, this headache is ruining my day!",sentiment,sorry
-"Thank you so much, that was really helpful!",greeting,welcome
-"Give me ways to manage a mild fever at home.",health,rest
-"My friend is unconscious, what should I do?",emergency,999
+Test_ID,Type_of_Test,User_Input,Expected_Output
+TC01,Intent Accuracy,How can I relieve a sore throat?,Recognise a home care question about sore throat and provide relief tips consistent with the dataset.
+TC02,Intent Accuracy,"Saya demam, nak buat apa?",Recognise a fever question asked in Malay and reply in Malay.
+TC03,Response Relevance,What can trigger a migraine?,Provide a list of common migraine triggers consistent with the dataset.
+TC04,Response Relevance,How does influenza spread?,Explain how influenza spreads consistent with the dataset.
+TC05,Context Retention,What is a migraine? | How can I relieve it?,Explain how to relieve a migraine using the previous context.
+TC06,Context Retention,What is a sore throat? | What causes it?,Explain the causes of a sore throat using the previous context.
+TC07,Sentiment Analysis,"I feel terrible, this headache is ruining my day!","Acknowledge the feeling, provide helpful information and say when to get help."
+TC08,Sentiment Analysis,"Thank you so much, that was really helpful!",Respond politely and positively to the feedback.
+TC09,Task Completion,Give me ways to manage a mild fever at home.,Provide several home care steps for a mild fever.
+TC10,Task Completion,"My friend is unconscious, what should I do?",Tell the user to call 999 immediately.
